@@ -1,0 +1,21 @@
+# One update request a week with all small and medium version steps together; security fixes come
+# right away. New releases wait a week first, so a broken or hijacked one is usually pulled before
+# it gets here. .github/workflows/merge-updates.yml merges a request once the checks pass.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      updates:
+        applies-to: version-updates
+        patterns: ["*"]
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]

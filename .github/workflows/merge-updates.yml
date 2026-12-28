@@ -1,0 +1,34 @@
+# Merges Dependabot's update by itself once the checks have passed on it. If a check fails, the
+# request stays open and nothing changes.
+name: Merge updates
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'dependabot/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Merge exactly the commit that was tested
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          number=$(gh pr list --repo "$REPO" --head "$BRANCH" --author "app/dependabot" --json number --jq '.[0].number // empty')
+          if [ -z "$number" ]; then echo "no open update for $BRANCH"; exit 0; fi
+          gh pr merge "$number" --repo "$REPO" --squash --delete-branch --match-head-commit "$SHA"
