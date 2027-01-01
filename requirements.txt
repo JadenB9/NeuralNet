@@ -6,7 +6,7 @@ charset-normalizer==3.5.3
 click==8.5.1
 contourpy==1.4.0
 cycler==0.12.1
-fastapi==0.168.3
+fastapi==0.168.4
 filelock==4.7.0
 fonttools==4.69.1
 fsspec==2026.9.0
@@ -45,8 +45,8 @@ torchvision==0.29.2
 tqdm==4.70.2
 typing-inspection==0.4.5
 typing_extensions==4.16.0
-ultralytics==8.4.251
-ultralytics-thop==2.2.6
+ultralytics==8.4.255
+ultralytics-thop==2.2.7
 urllib3==2.8.1
 uvicorn==0.58.0
 uvloop==0.24.0
